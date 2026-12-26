@@ -8,7 +8,8 @@
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         Background="{StaticResource InkBrush}" Foreground="{StaticResource TextPrimaryBrush}"
         Icon="/Assets/velvet.ico" UseLayoutRounding="True" SnapsToDevicePixels="True"
-        FontFamily="{StaticResource SansFont}" PreviewKeyDown="Window_PreviewKeyDown">
+        FontFamily="{StaticResource SansFont}" PreviewKeyDown="Window_PreviewKeyDown"
+        AllowDrop="True" DragOver="Window_DragOver" Drop="Window_Drop">
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" ResizeBorderThickness="4" GlassFrameThickness="0"

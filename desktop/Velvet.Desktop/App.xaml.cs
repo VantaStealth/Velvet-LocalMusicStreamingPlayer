@@ -49,12 +49,22 @@ public partial class App : Application
                 // Logging must never mask the original failure.
             }
 
-            MessageBox.Show(
-                args.Exception.Message,
-                "Velvet hit a snag",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            // Do not keep running after an unexpected error: that leaves playback and UI in a
+            // broken state. Log it, tell the user from the tray, then close cleanly.
             args.Handled = true;
+            Quitting = true;
+            try
+            {
+                _tray?.ShowBalloonTip(
+                    5000, "Velvet hit a problem",
+                    "Velvet must close. Details are saved in error.log.",
+                    Forms.ToolTipIcon.Warning);
+            }
+            catch
+            {
+                // The tray may not exist yet.
+            }
+            Shutdown(1);
         };
 
         var startHidden = e.Args.Any(arg =>
@@ -93,13 +103,34 @@ public partial class App : Application
             if (string.IsNullOrEmpty(exe)) return;
             if (exe.Contains(@"\bin\", StringComparison.OrdinalIgnoreCase)) return;
 
+            var directory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Velvet");
+            Directory.CreateDirectory(directory);
+            var marker = Path.Combine(directory, "autostart.flag");
+
             using var run = Registry.CurrentUser.OpenSubKey(
                 @"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
             if (run is null) return;
 
+            var existing = run.GetValue("Velvet") as string;
             var command = $"\"{exe}\" --tray";
-            if (!string.Equals(run.GetValue("Velvet") as string, command, StringComparison.Ordinal))
-                run.SetValue("Velvet", command, RegistryValueKind.String);
+
+            if (existing is null)
+            {
+                // Add the entry once. If the user later turns Velvet off in Windows startup
+                // settings, the marker is still there and the entry stays off.
+                if (!File.Exists(marker))
+                    run.SetValue("Velvet", command, RegistryValueKind.String);
+            }
+            else if (!string.Equals(existing, command, StringComparison.Ordinal))
+            {
+                // Only fix the path when Velvet was moved to a new location.
+                var oldExe = existing.TrimStart('"').Split("\" ")[0].Trim('"');
+                if (!string.IsNullOrEmpty(oldExe) && !File.Exists(oldExe))
+                    run.SetValue("Velvet", command, RegistryValueKind.String);
+            }
+
+            if (!File.Exists(marker)) File.WriteAllText(marker, "configured");
         }
         catch
         {

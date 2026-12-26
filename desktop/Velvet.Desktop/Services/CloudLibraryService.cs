@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Velvet.Desktop.Models;
 
 namespace Velvet.Desktop.Services;
@@ -11,15 +12,15 @@ namespace Velvet.Desktop.Services;
 public static class CloudLibraryService
 {
     public const string ManifestUrl =
-        "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/manifest.json?v=10";
+        "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/manifest.json?v=11";
 
     // If the release asset is unavailable, the same manifest is mirrored in the
     // repository itself so clients can still discover backup track sources.
     private static readonly string[] ManifestSources =
     {
         ManifestUrl,
-        "https://raw.githubusercontent.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/main/tools/velvet-cloud-manifest.json?v=10",
-        "https://cdn.jsdelivr.net/gh/VantaStealth/Velvet-LocalMusicStreamingPlayer@main/tools/velvet-cloud-manifest.json?v=10"
+        "https://raw.githubusercontent.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/main/tools/velvet-cloud-manifest.json?v=11",
+        "https://cdn.jsdelivr.net/gh/VantaStealth/Velvet-LocalMusicStreamingPlayer@main/tools/velvet-cloud-manifest.json?v=11"
     };
 
     private const string Owner = "VantaStealth";
@@ -43,6 +44,9 @@ public static class CloudLibraryService
     {
         public IReadOnlyList<string> Mirrors { get; init; } = Array.Empty<string>();
         public string? Lyrics { get; init; }
+        public string? Title { get; init; }
+        public string? Artist { get; init; }
+        public string? Album { get; init; }
 
         public IEnumerable<string> Sources =>
             new[] { Url }.Concat(Mirrors).Where(source => !string.IsNullOrWhiteSpace(source));
@@ -102,6 +106,15 @@ public static class CloudLibraryService
                         Mirrors = mirrors,
                         Lyrics = item.TryGetProperty("lyrics", out var lyricsElement)
                             ? lyricsElement.GetString()
+                            : null,
+                        Title = item.TryGetProperty("title", out var titleElement)
+                            ? titleElement.GetString()
+                            : null,
+                        Artist = item.TryGetProperty("artist", out var artistElement)
+                            ? artistElement.GetString()
+                            : null,
+                        Album = item.TryGetProperty("album", out var albumElement)
+                            ? albumElement.GetString()
                             : null
                     });
                 }
@@ -134,7 +147,7 @@ public static class CloudLibraryService
             .ToList();
     }
 
-    private static string NameKey(string name) =>
+    public static string NameKey(string name) =>
         new string(name.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
 
     public static async Task DownloadAsync(CloudEntry entry, string folder, CloudTrack item,
@@ -209,20 +222,25 @@ public static class CloudLibraryService
         var releaseId = await GetReleaseIdAsync(githubToken, token);
         var bytes = await File.ReadAllBytesAsync(localPath, token);
         var name = Path.GetFileName(localPath);
+        var tags = ReadTags(localPath, name);
         item.Progress = 0.35;
 
+        // GitHub refuses a second asset with the same name, so replace the old one first.
+        await DeleteAssetByNameAsync(githubToken, releaseId, name, token);
         var url = await UploadAssetAsync(githubToken, releaseId, name, bytes, token);
         item.Progress = 0.8;
 
         string? lyricUrl = null;
         var lyricPath = Path.ChangeExtension(localPath, ".lrc");
+        var lyricName = Path.GetFileName(lyricPath);
+        await DeleteAssetByNameAsync(githubToken, releaseId, lyricName, token);
         if (File.Exists(lyricPath))
         {
             try
             {
                 var lyricBytes = await File.ReadAllBytesAsync(lyricPath, token);
                 lyricUrl = await UploadAssetAsync(
-                    githubToken, releaseId, Path.GetFileName(lyricPath), lyricBytes, token);
+                    githubToken, releaseId, lyricName, lyricBytes, token);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -230,7 +248,32 @@ public static class CloudLibraryService
             }
         }
 
-        return new CloudEntry(name, url, bytes.Length) { Lyrics = lyricUrl };
+        return new CloudEntry(name, url, bytes.Length)
+        {
+            Lyrics = lyricUrl,
+            Title = tags.Title,
+            Artist = tags.Artist,
+            Album = tags.Album
+        };
+    }
+
+    private static (string Title, string Artist, string Album) ReadTags(string path, string fileName)
+    {
+        var fallbackTitle = Path.GetFileNameWithoutExtension(fileName);
+        try
+        {
+            using var file = TagLib.File.Create(path);
+            var title = string.IsNullOrWhiteSpace(file.Tag.Title) ? fallbackTitle : file.Tag.Title.Trim();
+            var artist = string.IsNullOrWhiteSpace(file.Tag.FirstPerformer)
+                ? "Unknown artist"
+                : file.Tag.FirstPerformer.Trim();
+            var album = string.IsNullOrWhiteSpace(file.Tag.Album) ? "Unknown album" : file.Tag.Album.Trim();
+            return (title, artist, album);
+        }
+        catch
+        {
+            return (fallbackTitle, "Unknown artist", "Unknown album");
+        }
     }
 
     private static async Task<string> UploadAssetAsync(
@@ -271,20 +314,46 @@ public static class CloudLibraryService
                 throw new InvalidOperationException("Could not replace the cloud manifest.");
         }
 
+        // Remove release assets for tracks that are no longer in the manifest, so deleted
+        // songs do not linger in Velvet Cloud.
+        var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "manifest.json" };
+        foreach (var entry in entries)
+        {
+            keep.Add(entry.Name);
+            if (!string.IsNullOrWhiteSpace(entry.Lyrics))
+                keep.Add(Path.GetFileNameWithoutExtension(entry.Name) + ".lrc");
+            foreach (var mirror in entry.Mirrors)
+            {
+                var mirrorName = Path.GetFileName(new Uri(mirror).AbsolutePath);
+                if (!string.IsNullOrWhiteSpace(mirrorName) && mirrorName.EndsWith(".lrc", StringComparison.OrdinalIgnoreCase))
+                    keep.Add(mirrorName);
+            }
+        }
+        foreach (var asset in await ListAssetsAsync(githubToken, releaseId, token))
+        {
+            if (keep.Contains(asset.Name)) continue;
+            await DeleteAssetAsync(githubToken, asset.Id, token);
+        }
+
         var manifest = JsonSerializer.Serialize(new
         {
             name = "Velvet Cloud",
-            version = 4,
+            version = 7,
             updated = DateTime.UtcNow.ToString("yyyy-MM-dd"),
             tracks = entries.Select(entry => new
             {
                 name = entry.Name,
                 size = entry.Size,
                 url = entry.Url,
+                title = string.IsNullOrWhiteSpace(entry.Title)
+                    ? Path.GetFileNameWithoutExtension(entry.Name)
+                    : entry.Title,
+                artist = string.IsNullOrWhiteSpace(entry.Artist) ? "Unknown artist" : entry.Artist,
+                album = string.IsNullOrWhiteSpace(entry.Album) ? "Unknown album" : entry.Album,
                 mirrors = entry.Mirrors.Count > 0 ? entry.Mirrors.ToArray() : null,
                 lyrics = entry.Lyrics
             })
-        });
+        }, new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull });
 
         using var upload = new HttpRequestMessage(HttpMethod.Post,
             $"https://uploads.github.com/repos/{Owner}/{Repo}/releases/{releaseId}/assets?name=manifest.json");
@@ -312,22 +381,63 @@ public static class CloudLibraryService
         return document.RootElement.GetProperty("id").GetInt64();
     }
 
+    private sealed record ReleaseAsset(long Id, string Name);
+
+    private static async Task<List<ReleaseAsset>> ListAssetsAsync(string githubToken, long releaseId,
+        CancellationToken token)
+    {
+        // The release holds more than one page of assets, so read every page.
+        var assets = new List<ReleaseAsset>();
+        for (var page = 1; ; page++)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get,
+                $"https://api.github.com/repos/{Owner}/{Repo}/releases/{releaseId}/assets?per_page=100&page={page}");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", githubToken);
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+            request.Headers.UserAgent.ParseAdd("Velvet-Desktop");
+            using var response = await Http.SendAsync(request, token);
+            if (!response.IsSuccessStatusCode) break;
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(token));
+            var count = 0;
+            foreach (var asset in document.RootElement.EnumerateArray())
+            {
+                assets.Add(new ReleaseAsset(
+                    asset.GetProperty("id").GetInt64(),
+                    asset.GetProperty("name").GetString() ?? ""));
+                count++;
+            }
+            if (count < 100) break;
+        }
+        return assets;
+    }
+
     private static async Task<long?> GetManifestAssetIdAsync(string githubToken, long releaseId,
         CancellationToken token)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get,
-            $"https://api.github.com/repos/{Owner}/{Repo}/releases/{releaseId}/assets?per_page=100");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", githubToken);
-        request.Headers.UserAgent.ParseAdd("Velvet-Desktop");
-        using var response = await Http.SendAsync(request, token);
-        if (!response.IsSuccessStatusCode) return null;
-        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(token));
-        foreach (var asset in document.RootElement.EnumerateArray())
-        {
-            if (asset.GetProperty("name").GetString() == "manifest.json")
-                return asset.GetProperty("id").GetInt64();
-        }
+        foreach (var asset in await ListAssetsAsync(githubToken, releaseId, token))
+            if (asset.Name == "manifest.json") return asset.Id;
         return null;
+    }
+
+    private static async Task DeleteAssetAsync(string githubToken, long assetId, CancellationToken token)
+    {
+        using var delete = new HttpRequestMessage(HttpMethod.Delete,
+            $"https://api.github.com/repos/{Owner}/{Repo}/releases/assets/{assetId}");
+        delete.Headers.Authorization = new AuthenticationHeaderValue("Bearer", githubToken);
+        delete.Headers.UserAgent.ParseAdd("Velvet-Desktop");
+        using var response = await Http.SendAsync(delete, token);
+        if (!response.IsSuccessStatusCode && response.StatusCode != System.Net.HttpStatusCode.NotFound)
+            throw new InvalidOperationException("Could not replace a file in Velvet Cloud.");
+    }
+
+    private static async Task DeleteAssetByNameAsync(string githubToken, long releaseId, string name,
+        CancellationToken token)
+    {
+        foreach (var asset in await ListAssetsAsync(githubToken, releaseId, token))
+        {
+            if (!string.Equals(asset.Name, name, StringComparison.OrdinalIgnoreCase)) continue;
+            await DeleteAssetAsync(githubToken, asset.Id, token);
+        }
     }
 
     private static string? ReadGitHubToken()

@@ -18,6 +18,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +72,7 @@ import com.velvet.music.ui.theme.TextTertiary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collect
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private data class StreamSpec(
@@ -108,6 +111,7 @@ fun VolumeHudHost(
     var activeStream by remember { mutableStateOf(AudioManager.STREAM_MUSIC) }
     var visible by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
+    var fineMode by remember { mutableStateOf(false) }
     var tick by remember { mutableIntStateOf(0) }
 
     val maxVolume = remember(activeStream) {
@@ -132,6 +136,7 @@ fun VolumeHudHost(
                     if (current != volumes[spec.stream]) {
                         volumes[spec.stream] = current
                         activeStream = spec.stream
+                        if (spec.stream != AudioManager.STREAM_MUSIC) fineMode = false
                         visible = true
                         tick++
                     }
@@ -155,13 +160,20 @@ fun VolumeHudHost(
 
     LaunchedEffect(volumeKeyEvents) {
         volumeKeyEvents.collect {
-            activeStream = AudioManager.STREAM_MUSIC
+            val inCall = runCatching { audioManager.mode }.getOrDefault(AudioManager.MODE_NORMAL)
+                .let { mode ->
+                    mode == AudioManager.MODE_IN_CALL ||
+                        mode == AudioManager.MODE_IN_COMMUNICATION ||
+                        mode == AudioManager.MODE_CALL_SCREENING
+                }
+            activeStream = if (inCall) AudioManager.STREAM_VOICE_CALL else AudioManager.STREAM_MUSIC
+            if (activeStream != AudioManager.STREAM_MUSIC) fineMode = false
             visible = true
             tick++
             delay(70)
-            val current = runCatching { audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) }
-                .getOrDefault(volumes[AudioManager.STREAM_MUSIC] ?: 0)
-            volumes[AudioManager.STREAM_MUSIC] = current
+            val current = runCatching { audioManager.getStreamVolume(activeStream) }
+                .getOrDefault(volumes[activeStream] ?: 0)
+            volumes[activeStream] = current
         }
     }
 
@@ -169,6 +181,7 @@ fun VolumeHudHost(
         if (!visible) return@LaunchedEffect
         delay(if (expanded) 7000L else 2700L)
         expanded = false
+        fineMode = false
         visible = false
     }
 
@@ -209,22 +222,6 @@ fun VolumeHudHost(
                     veinCount = 5,
                     seed = 41
                 )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .height(2.dp)
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    Color.Transparent,
-                                    accent.bright.copy(alpha = 0.85f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
-                )
-
                 AnimatedContent(
                     targetState = expanded,
                     transitionSpec = {
@@ -256,11 +253,30 @@ fun VolumeHudHost(
                             percent = (volumeFraction * 100).roundToInt(),
                             label = streamSpecs.firstOrNull { it.stream == activeStream }?.label
                                 ?: "Volume",
+                            fineMode = fineMode,
+                            fineValue = appVolume.coerceIn(0f, 1f),
                             onVolume = {
                                 applyVolume(activeStream, it)
                                 tick++
                             },
+                            onFineVolume = {
+                                onAppVolume(it.coerceIn(0f, 1f))
+                                tick++
+                            },
+                            onToggleFine = {
+                                if (activeStream == AudioManager.STREAM_MUSIC) {
+                                    if (fineMode) {
+                                        fineMode = false
+                                    } else {
+                                        applyVolume(AudioManager.STREAM_MUSIC, 1f / maxVolume)
+                                        onAppVolume(1f)
+                                        fineMode = true
+                                    }
+                                    tick++
+                                }
+                            },
                             onExpand = {
+                                fineMode = false
                                 expanded = true
                                 tick++
                             }
@@ -277,35 +293,44 @@ private fun CollapsedVolume(
     fraction: Float,
     percent: Int,
     label: String,
+    fineMode: Boolean,
+    fineValue: Float,
     onVolume: (Float) -> Unit,
+    onFineVolume: (Float) -> Unit,
+    onToggleFine: () -> Unit,
     onExpand: () -> Unit
 ) {
     val accent = LocalAccent.current
+    val shownFraction = if (fineMode) fineValue else fraction
     Column(
         modifier = Modifier.padding(vertical = 14.dp, horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         LiquidOrb(
-            fraction = fraction,
+            fraction = shownFraction,
             color = accent.primary,
             bright = accent.bright,
             modifier = Modifier.size(44.dp)
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "$percent",
+            text = if (fineMode) String.format(Locale.US, "%.2f", fineValue) else "$percent",
             style = MaterialTheme.typography.titleLarge,
-            color = TextPrimary
+            color = TextPrimary,
+            modifier = Modifier
+                .clip(RoundedCornerShape(10.dp))
+                .pointerInput(fineMode) { detectTapGestures(onDoubleTap = { onToggleFine() }) }
+                .padding(horizontal = 4.dp, vertical = 2.dp)
         )
         Text(
-            text = label.uppercase(),
+            text = if (fineMode) "FINE" else label.uppercase(),
             style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp),
             color = accent.bright.copy(alpha = 0.85f)
         )
         Spacer(Modifier.height(12.dp))
         VerticalGlowRail(
-            value = fraction,
-            onChange = onVolume,
+            value = shownFraction,
+            onChange = { if (fineMode) onFineVolume(it) else onVolume(it) },
             color = accent.primary,
             bright = accent.bright,
             modifier = Modifier

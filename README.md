@@ -70,14 +70,14 @@ The desktop app is a full listening room: library, album grid, search, themes, a
 
 ## Velvet Cloud
 
-Velvet Cloud is a hosted copy of the shared library on a public GitHub release, outside this repository:
+Velvet Cloud is a hosted library of nature sounds on a public GitHub release, outside this repository:
 
 ```
 https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/manifest.json
 ```
 
-- **31 tracks**, hardcoded into both apps. Nothing to configure.
-- Each track publishes its ID3 title, artist, and album, plus a matching `.lrc` sidecar when a real sync exists.
+- **31 nature soundscapes**, hardcoded into both apps. Nothing to configure. There are no songs and no lyrics.
+- Each soundscape is a non-musical ambience (rain, waves, wind, forest, fire, streams, birds, night insects) and publishes its ID3 title, artist, and album.
 - On launch, both apps notice which cloud tracks are missing from your folder and offer to download them.
 - Android downloads from Velvet Cloud. There is no upload button on mobile, so the cloud cannot be filled by strangers.
 - Desktop downloads and publishes. Publishing uses your local GitHub credential through Git Credential Manager; `tools/publish-cloud.mjs` is the command-line path used to seed the release.
@@ -109,12 +109,11 @@ The publisher signs each upload with AWS Signature V4, skips files already prese
 
 ## Lyrics
 
-Lyrics are resolved in this order:
+Velvet Cloud holds nature sounds, so cloud tracks have no lyrics. Lyrics for your own music are resolved in this order:
 
-1. The sidecar bundled inside the app for a Velvet Cloud track.
-2. A `.lrc` file beside the audio (`Song.mp3` → `Song.lrc`).
-3. The lyric sidecar published with that track in Velvet Cloud.
-4. A runtime lookup against a public synced-lyrics catalogue.
+1. A `.lrc` file beside the audio (`Song.mp3` → `Song.lrc`).
+2. The lyric sidecar published with that track in Velvet Cloud, when one exists.
+3. A runtime lookup against a public synced-lyrics catalogue.
 
 Every candidate is checked before it is used. Titles and artists are normalised — brackets, `feat.`, remaster and radio-edit suffixes, and punctuation are stripped — then scored. The duration must be close, the result must be genuinely synced, and the last line must fit inside the audio. That stops a cover, a karaoke version, a 34-second clip, or a shortened edit from wearing another recording's timing. If nothing scores high enough, Velvet says there are no lyrics instead of showing the wrong ones. **Search again** drops a bad cache entry and retries.
 
@@ -133,6 +132,10 @@ Timed `[mm:ss.xx]` lines follow playback on a frame clock, honour `[offset:±ms]
 The Velvet accessibility service then opens the full volume pill anywhere: lock screen, inside games, or with nothing playing. The near-opaque floating orb panel stays readable, with liquid, bubbles, and a live level readout easing into every change. Drag anywhere on the rail to choose any level; Velvet keeps the continuous value and commits the closest step the device exposes.
 
 Tap **MIX** for Media, Ring, Alerts, Alarm, Calls, and the Velvet channel, and set an exact percentage for any of them. Android exposes one shared media stream to every app, so the mixer controls device streams while the **Velvet channel** is separate — it pushes Velvet from 0% to **150%**, so it sits above a game or video. The service only filters volume keys and never reads screen content.
+
+**During a call.** When Android reports an active call, the volume keys control the call stream directly and the pill opens on **CALLS**. You no longer need to open MIX and move the Calls slider yourself.
+
+**Fine volume.** Double-tap the level readout on the collapsed pill. The media stream moves to step 1 (the quietest non-zero step), the readout switches to **0.00–1.00**, and the rail now scales Velvet from 0.00 to 1.00 of that step — so you can reach a comfortable level below the first system step. Double-tap again to return to the normal controller.
 
 ## The floating island
 
@@ -184,9 +187,9 @@ Velvet is polished, clean, and cool without disco mode. Disco is still included 
 
 ### Velvet Cloud
 
-- Hosted shared library of 31 tracks, hardcoded into both apps; nothing to configure.
+- Hosted shared library of 31 nature sounds, hardcoded into both apps; nothing to configure.
 - Missing-track detection with a one-tap download offer on launch.
-- Audio and matching `.lrc` sidecars download together.
+- Audio downloads; a matching `.lrc` sidecar downloads too when that cloud track has one.
 - Download progress, cancellation, and automatic cleanup of partial files.
 - Backend-only mirror failover, plus manifest fallbacks through the repository and its CDN copy.
 - Publishing from desktop through GitHub Credential Manager.
@@ -195,6 +198,8 @@ Velvet is polished, clean, and cool without disco mode. Disco is still included 
 
 - System-wide volume key takeover on Windows with a custom glass HUD.
 - Full-screen volume pill on Android through the optional accessibility service.
+- Call-aware volume keys: during a call the keys and pill target the call stream.
+- Double-tap fine controller from 0.00 to 1.00 for quiet listening.
 - Continuous drag anywhere on the rail, not just the device's discrete steps.
 - Near-opaque, readable panel with liquid, bubbles, and a live level readout.
 - Per-stream mixer for media, ring, alerts, alarm, and calls.
@@ -268,7 +273,7 @@ The APK lands in `app/build/outputs/apk/debug/`.
 
 ### Publishing to Velvet Cloud
 
-`tools/fetch-lyrics.mjs` fills in `.lrc` sidecars from track tags before publishing. `tools/publish-cloud.mjs` reconciles the `velvet-cloud` release with your local library: it uploads new tracks and their lyrics, replaces changed ones, removes tracks you deleted, rebuilds `manifest.json`, and republishes it. It reads a GitHub token from Git Credential Manager; no token is stored in this repository.
+`tools/generate-nature-sounds.mjs` synthesises the 31 Velvet Cloud nature soundscapes into `music/nature` (needs `lamejs` from npm). `tools/fetch-lyrics.mjs` fills in `.lrc` sidecars from track tags before publishing. `tools/publish-cloud.mjs` reconciles the `velvet-cloud` release with your local library: it uploads new tracks and their lyrics, replaces changed ones, removes tracks you deleted, rebuilds `manifest.json`, and republishes it. Set `VELVET_MUSIC_DIR` to point it at another folder, such as `music/nature`. It reads a GitHub token from Git Credential Manager; no token is stored in this repository.
 
 ```powershell
 node tools/fetch-lyrics.mjs "C:\Users\You\Velvet Cloud"

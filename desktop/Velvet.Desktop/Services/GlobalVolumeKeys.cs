@@ -23,6 +23,7 @@ public static class GlobalVolumeKeys
     private static IntPtr _hook;
     private static VolumeHudWindow? _hud;
     private static IAudioEndpointVolume? _endpoint;
+    private static string? _deviceId;
     private static Guid _context = Guid.Empty;
 
     public static void Start(VolumeHudWindow hud)
@@ -42,7 +43,17 @@ public static class GlobalVolumeKeys
         }
         _callback = null;
         _hud = null;
+        ReleaseEndpoint();
+    }
+
+    private static void ReleaseEndpoint()
+    {
+        if (_endpoint is not null && Marshal.IsComObject(_endpoint))
+        {
+            try { Marshal.ReleaseComObject(_endpoint); } catch { /* already gone */ }
+        }
         _endpoint = null;
+        _deviceId = null;
     }
 
     private static IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
@@ -65,7 +76,7 @@ public static class GlobalVolumeKeys
                 catch
                 {
                     // If Core Audio is unavailable, fall back to the Windows keys.
-                    _endpoint = null;
+                    ReleaseEndpoint();
                 }
             }
         }
@@ -96,14 +107,40 @@ public static class GlobalVolumeKeys
     {
         get
         {
-            if (_endpoint is not null) return _endpoint;
+            // Always ask Windows which output is the current default. That way plugging in
+            // headphones or switching to Bluetooth changes the stream the keys control.
+            object? enumeratorObject = null;
+            object? deviceObject = null;
+            try
+            {
+                enumeratorObject = new MMDeviceEnumeratorComObject();
+                var enumerator = (IMMDeviceEnumerator)enumeratorObject;
+                enumerator.GetDefaultAudioEndpoint(ERender, EMultimedia, out var device);
+                deviceObject = device;
+                device.GetId(out var id);
 
-            var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
-            enumerator.GetDefaultAudioEndpoint(ERender, EMultimedia, out var device);
-            var iid = typeof(IAudioEndpointVolume).GUID;
-            device.Activate(ref iid, ClsctxAll, IntPtr.Zero, out var instance);
-            _endpoint = instance as IAudioEndpointVolume;
-            return _endpoint;
+                if (_endpoint is not null && string.Equals(id, _deviceId, StringComparison.Ordinal))
+                    return _endpoint;
+
+                ReleaseEndpoint();
+
+                var iid = typeof(IAudioEndpointVolume).GUID;
+                device.Activate(ref iid, ClsctxAll, IntPtr.Zero, out var instance);
+                _endpoint = instance as IAudioEndpointVolume;
+                _deviceId = id;
+                return _endpoint;
+            }
+            finally
+            {
+                if (deviceObject is not null && Marshal.IsComObject(deviceObject))
+                {
+                    try { Marshal.ReleaseComObject(deviceObject); } catch { /* ignore */ }
+                }
+                if (enumeratorObject is not null && Marshal.IsComObject(enumeratorObject))
+                {
+                    try { Marshal.ReleaseComObject(enumeratorObject); } catch { /* ignore */ }
+                }
+            }
         }
     }
 

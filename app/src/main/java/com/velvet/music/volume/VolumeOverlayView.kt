@@ -17,6 +17,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.LinearInterpolator
 import com.velvet.music.data.Prefs
+import java.util.Locale
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.exp
@@ -48,6 +49,9 @@ class VolumeOverlayView(context: Context) : View(context) {
             invalidate()
         }
 
+    /** Index into [velvetStreams] that the volume keys currently control. */
+    var activeStreamIndex: Int = 0
+
     val isExpanded: Boolean get() = expanded
 
     var onInteraction: (() -> Unit)? = null
@@ -62,6 +66,15 @@ class VolumeOverlayView(context: Context) : View(context) {
     private var appVolume = 1f
     private var muted = false
     private var expanded = false
+
+    // Fine mode: the system stream sits at its first step and the rail scales
+    // Velvet from 0.00 to 1.00 of that step. Only applies to the media stream.
+    private var fineMode = false
+    private var fineValue = 1f
+    private var displayFine = 1f
+    private var lastTapAt = 0L
+    private var lastTapX = 0f
+    private var lastTapY = 0f
 
     private var draggingMusic = false
     private var draggingKind = -1
@@ -78,6 +91,7 @@ class VolumeOverlayView(context: Context) : View(context) {
     private var lastFrameNanos = 0L
 
     private val mixRect = RectF()
+    private val levelRect = RectF()
     private val railRect = RectF()
     private val chevronRect = RectF()
     private val sliderHits = mutableListOf<SliderHit>()
@@ -142,6 +156,7 @@ class VolumeOverlayView(context: Context) : View(context) {
                     val ease = 1f - exp(-dt * 15f)
                     displayFraction += (fraction - displayFraction) * ease
                     displayAppVolume += (appVolume - displayAppVolume) * ease
+                    displayFine += (fineValue - displayFine) * ease
                     for (index in displayStreams.indices) {
                         val target = streamValues[index].toFloat() /
                             streamMax[index].coerceAtLeast(1)
@@ -169,13 +184,16 @@ class VolumeOverlayView(context: Context) : View(context) {
             streamValues[index] = runCatching { manager.getStreamVolume(stream) }
                 .getOrDefault(0)
         }
-        fraction = streamValues[0].toFloat() / streamMax[0]
-        muted = runCatching { manager.isStreamMute(AudioManager.STREAM_MUSIC) }
+        val active = activeStreamIndex.coerceIn(0, velvetStreams.lastIndex)
+        fraction = streamValues[active].toFloat() / streamMax[active]
+        muted = runCatching { manager.isStreamMute(velvetStreams[active].stream) }
             .getOrDefault(false)
         appVolume = prefs.appVolume.coerceIn(0f, 1.5f)
+        if (fineMode) fineValue = appVolume.coerceIn(0f, 1f)
         if (!primed) {
             displayFraction = fraction
             displayAppVolume = appVolume
+            displayFine = appVolume.coerceIn(0f, 1f)
             for (index in displayStreams.indices) {
                 displayStreams[index] = streamValues[index].toFloat() /
                     streamMax[index].coerceAtLeast(1)
@@ -203,6 +221,22 @@ class VolumeOverlayView(context: Context) : View(context) {
                         setExpanded(true)
                         return true
                     }
+                    if (levelRect.contains(x, y)) {
+                        val now = System.currentTimeMillis()
+                        val close = now - lastTapAt <= 320L &&
+                            kotlin.math.abs(x - lastTapX) <= dp(28f) &&
+                            kotlin.math.abs(y - lastTapY) <= dp(28f)
+                        if (close) {
+                            lastTapAt = 0L
+                            toggleFineMode()
+                        } else {
+                            lastTapAt = now
+                            lastTapX = x
+                            lastTapY = y
+                        }
+                        return true
+                    }
+                    lastTapAt = 0L
                     if (railRect.contains(x, y)) {
                         draggingMusic = true
                         applyRailTouch(y)
@@ -253,6 +287,7 @@ class VolumeOverlayView(context: Context) : View(context) {
     private fun setExpanded(value: Boolean) {
         if (expanded == value) return
         expanded = value
+        if (value) fineMode = false
         draggingMusic = false
         draggingKind = -1
         requestLayout()
@@ -263,7 +298,56 @@ class VolumeOverlayView(context: Context) : View(context) {
     private fun applyRailTouch(y: Float) {
         if (railRect.height() <= 0f) return
         val level = ((railRect.bottom - y) / railRect.height()).coerceIn(0f, 1f)
-        applyStream(0, level)
+        if (fineMode) {
+            applyFine(level)
+            return
+        }
+        applyStream(activeStreamIndex.coerceIn(0, velvetStreams.lastIndex), level)
+    }
+
+    private fun toggleFineMode() {
+        if (activeStreamIndex != 0) return
+        val manager = audioManager ?: return
+        if (fineMode) {
+            fineMode = false
+            invalidate()
+            return
+        }
+        // Fine mode parks the media stream on its first non-zero step and lets
+        // the rail scale Velvet relative to that step from 0.00 to 1.00.
+        val max = streamMax[0].coerceAtLeast(1)
+        val step = 1.coerceAtMost(max)
+        runCatching { manager.setStreamVolume(AudioManager.STREAM_MUSIC, step, 0) }
+        streamValues[0] = step
+        displayStreams[0] = step.toFloat() / max
+        fraction = displayStreams[0]
+        muted = false
+        fineMode = true
+        fineValue = 1f
+        displayFine = 1f
+        appVolume = 1f
+        displayAppVolume = 1f
+        prefs.appVolume = 1f
+        sendAppVolume(1f)
+        invalidate()
+    }
+
+    private fun applyFine(level: Float) {
+        val value = level.coerceIn(0f, 1f)
+        fineValue = value
+        displayFine = value
+        appVolume = value
+        prefs.appVolume = value
+        sendAppVolume(value)
+        invalidate()
+    }
+
+    private fun sendAppVolume(value: Float) {
+        context.sendBroadcast(
+            Intent(ACTION_APP_VOLUME)
+                .setPackage(context.packageName)
+                .putExtra(EXTRA_VOLUME, value)
+        )
     }
 
     private fun applySlider(hit: SliderHit, x: Float) {
@@ -294,7 +378,7 @@ class VolumeOverlayView(context: Context) : View(context) {
         // Keep the continuous finger position; the OS rounds to its own step
         // underneath while the visible level keeps tracking the touch.
         displayStreams[index] = level
-        if (index == 0) {
+        if (index == activeStreamIndex.coerceIn(0, velvetStreams.lastIndex)) {
             fraction = level
             muted = false
         }
@@ -318,24 +402,38 @@ class VolumeOverlayView(context: Context) : View(context) {
         val orb = RectF(cx - dp(24f), card.top + dp(26f), cx + dp(24f), card.top + dp(88f))
         drawOrb(canvas, orb, dp(24f))
 
+        val active = velvetStreams.getOrElse(
+            activeStreamIndex.coerceIn(0, velvetStreams.lastIndex)
+        ) { velvetStreams[0] }
+        val fineLevel = if (draggingMusic) fineValue else displayFine
         val percent = (displayFraction * 100f).roundToInt()
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.typeface = sansBold
         textPaint.letterSpacing = 0f
         textPaint.color = 0xFFF8F5FA.toInt()
-        if (muted) {
+        if (fineMode) {
+            textPaint.textSize = dp(25f)
+            canvas.drawText(
+                String.format(Locale.US, "%.2f", fineLevel),
+                cx, card.top + dp(130f), textPaint
+            )
+        } else if (muted) {
             textPaint.textSize = dp(20f)
             canvas.drawText("MUTE", cx, card.top + dp(126f), textPaint)
         } else {
             textPaint.textSize = dp(30f)
             canvas.drawText("$percent", cx, card.top + dp(132f), textPaint)
         }
+        levelRect.set(cx - dp(40f), card.top + dp(98f), cx + dp(40f), card.top + dp(160f))
 
         textPaint.typeface = sansMedium
         textPaint.textSize = dp(9f)
         textPaint.letterSpacing = 0.30f
         textPaint.color = bright.withAlpha(225)
-        canvas.drawText("MEDIA", cx, card.top + dp(152f), textPaint)
+        canvas.drawText(
+            if (fineMode) "FINE" else active.label.uppercase(Locale.US),
+            cx, card.top + dp(152f), textPaint
+        )
         textPaint.letterSpacing = 0f
 
         val railTop = card.top + dp(170f)
@@ -362,7 +460,9 @@ class VolumeOverlayView(context: Context) : View(context) {
             canvas.drawLine(cx - dp(6f), ty, cx + dp(6f), ty, tickPaint)
         }
 
-        val level = if (muted) 0f else if (draggingMusic) fraction else displayFraction
+        val level = if (fineMode) fineLevel
+        else if (muted) 0f
+        else if (draggingMusic) fraction else displayFraction
         val knobY = railBottom - (railBottom - railTop) * level
         if (level > 0.004f) {
             val fillRect = RectF(cx - dp(11.5f), knobY, cx + dp(11.5f), railBottom)
@@ -594,24 +694,6 @@ class VolumeOverlayView(context: Context) : View(context) {
         borderPaint.strokeWidth = dp(1.1f)
         borderPaint.color = accent.withAlpha(95)
         canvas.drawRoundRect(card, radius, radius, borderPaint)
-
-        hairlinePaint.strokeWidth = dp(1.4f)
-        hairlinePaint.shader = LinearGradient(
-            card.left, card.top, card.right, card.top,
-            intArrayOf(
-                Color.TRANSPARENT,
-                bright.withAlpha(200),
-                Color.TRANSPARENT
-            ),
-            floatArrayOf(0.12f, 0.5f, 0.88f),
-            Shader.TileMode.CLAMP
-        )
-        canvas.drawLine(
-            card.left + card.width() * 0.14f, card.top + dp(1.2f),
-            card.right - card.width() * 0.14f, card.top + dp(1.2f),
-            hairlinePaint
-        )
-        hairlinePaint.shader = null
     }
 
     private fun drawVeins(canvas: Canvas, card: RectF) {
@@ -648,7 +730,8 @@ class VolumeOverlayView(context: Context) : View(context) {
         cardPaint.color = 0xF2150D19.toInt()
         canvas.drawRoundRect(orb, radius, radius, cardPaint)
 
-        val level = if (muted) 0f else fraction.coerceIn(0f, 1f)
+        val level = if (fineMode) fineValue.coerceIn(0f, 1f)
+        else if (muted) 0f else fraction.coerceIn(0f, 1f)
         val wavePhase = (phase * 2f * PI).toFloat()
         val bubblePhase = phase
         val surface = orb.bottom - orb.height() * level

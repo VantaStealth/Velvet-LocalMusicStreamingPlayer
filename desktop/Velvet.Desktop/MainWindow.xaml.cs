@@ -245,7 +245,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private static bool HasAudio(string? folder) =>
         !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder) &&
-        Directory.EnumerateFiles(folder, "*.mp3", SearchOption.AllDirectories).Any();
+        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Any(LibraryService.IsAudioFile);
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -1424,6 +1424,83 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         await ScanAsync(silent: false);
     }
 
+    private void Window_DragOver(object sender, System.Windows.DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop)
+            ? DragDropEffects.Copy
+            : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void Window_Drop(object sender, System.Windows.DragEventArgs e)
+    {
+        if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths || paths.Length == 0) return;
+        e.Handled = true;
+
+        var folders = paths.Where(Directory.Exists).ToList();
+        if (folders.Count > 0)
+        {
+            await UseFolderAsync(folders[0]);
+            return;
+        }
+
+        var files = paths.Where(File.Exists).Where(LibraryService.IsAudioFile).ToList();
+        if (files.Count == 0)
+        {
+            ShowToast("Nothing to add", "Drop a music folder or audio files.");
+            return;
+        }
+
+        var target = _settings.Folder;
+        if (string.IsNullOrWhiteSpace(target) || !Directory.Exists(target))
+        {
+            var first = Path.GetDirectoryName(files[0]);
+            if (first is not null) await UseFolderAsync(first);
+            return;
+        }
+
+        var targetFull = Path.GetFullPath(target);
+        var added = 0;
+        foreach (var file in files)
+        {
+            try
+            {
+                if (string.Equals(Path.GetDirectoryName(Path.GetFullPath(file)), targetFull,
+                        StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var destination = Path.Combine(targetFull, Path.GetFileName(file));
+                File.Copy(file, destination, overwrite: true);
+                added++;
+            }
+            catch
+            {
+                // A locked or unreadable file is skipped; the others still copy.
+            }
+        }
+
+        if (added == 0)
+        {
+            ShowToast("Already in your library", "These files are already in the music folder.");
+            return;
+        }
+
+        ShowToast("Files added", $"{added} track{(added == 1 ? "" : "s")} copied into your library.");
+        _watchDebounce.Stop();
+        await ScanAsync(silent: true);
+    }
+
+    private async Task UseFolderAsync(string folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return;
+        _settings.Folder = folder;
+        PersistSettings();
+        UpdateFolderInfo();
+        StartWatcher(folder);
+        if (SearchText.Length > 0) SearchText = "";
+        ShowToast("Folder added", Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar)));
+        await ScanAsync(silent: false);
+    }
+
     private void UploadCloud_Click(object sender, RoutedEventArgs e) => OpenCloudPanel(upload: true);
 
     private void DownloadCloud_Click(object sender, RoutedEventArgs e) => OpenCloudPanel(upload: false);
@@ -1481,7 +1558,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                         SizeText = FormatSize(entry.Size),
                         SizeBytes = entry.Size,
                         Url = entry.Url,
-                        Mirrors = entry.Mirrors
+                        Mirrors = entry.Mirrors,
+                        Lyrics = entry.Lyrics
                     });
                 }
             }
@@ -1519,21 +1597,44 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (upload)
             {
                 var cloud = (await CloudLibraryService.GetCloudAsync(true, CancellationToken.None)).ToList();
+                var published = new Dictionary<string, CloudLibraryService.CloudEntry>(StringComparer.Ordinal);
                 foreach (var item in selected)
                 {
                     item.Status = "Publishing";
                     var entry = await CloudLibraryService.UploadAsync(item.LocalPath, item, CancellationToken.None);
                     if (entry is not null)
-                    {
-                        cloud.RemoveAll(existing =>
-                            string.Equals(existing.Name, entry.Name, StringComparison.OrdinalIgnoreCase));
-                        cloud.Add(entry);
-                    }
+                        published[CloudLibraryService.NameKey(entry.Name)] = entry;
                     item.Status = "Published";
                     item.Progress = 1;
                     item.IsSelected = false;
                 }
-                await CloudLibraryService.PublishManifestAsync(cloud, CancellationToken.None);
+
+                // The music folder mirrors Velvet Cloud: keep cloud entries for files that are
+                // still in the folder, use fresh uploads for the selected ones, and drop the rest.
+                var manifest = new List<CloudLibraryService.CloudEntry>();
+                if (Directory.Exists(_settings.Folder))
+                {
+                    foreach (var file in Directory.EnumerateFiles(_settings.Folder!, "*", SearchOption.TopDirectoryOnly)
+                                 .Where(LibraryService.IsAudioFile)
+                                 .OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase))
+                    {
+                        var key = CloudLibraryService.NameKey(Path.GetFileName(file));
+                        if (published.TryGetValue(key, out var fresh))
+                        {
+                            manifest.Add(fresh);
+                            continue;
+                        }
+                        var existing = cloud.FirstOrDefault(candidate =>
+                            CloudLibraryService.NameKey(candidate.Name) == key);
+                        if (existing is not null) manifest.Add(existing);
+                    }
+                }
+                else
+                {
+                    manifest.AddRange(published.Values);
+                }
+
+                await CloudLibraryService.PublishManifestAsync(manifest, CancellationToken.None);
             }
             else
             {
@@ -1542,7 +1643,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     item.Status = "Downloading";
                     var entry = new CloudLibraryService.CloudEntry(item.Name, item.Url, item.SizeBytes)
                     {
-                        Mirrors = item.Mirrors
+                        Mirrors = item.Mirrors,
+                        Lyrics = item.Lyrics
                     };
                     await CloudLibraryService.DownloadAsync(entry, _settings.Folder!, item,
                         CancellationToken.None);
@@ -1708,7 +1810,17 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             _watcher.Deleted += FolderTouched;
             _watcher.Changed += FolderTouched;
             _watcher.Renamed += (_, args) => FolderTouched(this, args);
-            _watcher.Error += (_, _) => { };
+            _watcher.Error += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_closing) return;
+                // The watcher stopped, for example after a buffer overflow. Restart it and
+                // rescan so new files are not missed until the next manual refresh.
+                var folder = _settings.Folder;
+                if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return;
+                StartWatcher(folder);
+                _watchDebounce.Stop();
+                _watchDebounce.Start();
+            }));
         }
         catch
         {

@@ -45,22 +45,34 @@ class VolumeKeyService : AccessibilityService() {
 
         if (event.action == KeyEvent.ACTION_DOWN) {
             val manager = audioManager
+            val stream = if (manager != null && isInCall(manager)) {
+                AudioManager.STREAM_VOICE_CALL
+            } else {
+                AudioManager.STREAM_MUSIC
+            }
             runCatching {
                 when (key) {
                     KeyEvent.KEYCODE_VOLUME_UP ->
-                        manager?.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, 0)
+                        manager?.adjustStreamVolume(stream, AudioManager.ADJUST_RAISE, 0)
                     KeyEvent.KEYCODE_VOLUME_DOWN ->
-                        manager?.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, 0)
+                        manager?.adjustStreamVolume(stream, AudioManager.ADJUST_LOWER, 0)
                     else ->
-                        manager?.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0)
+                        manager?.adjustStreamVolume(stream, AudioManager.ADJUST_TOGGLE_MUTE, 0)
                 }
             }
-            showHud()
+            showHud(stream)
         }
         return true
     }
 
-    private fun showHud() {
+    private fun isInCall(manager: AudioManager): Boolean {
+        val mode = runCatching { manager.mode }.getOrDefault(AudioManager.MODE_NORMAL)
+        return mode == AudioManager.MODE_IN_CALL ||
+            mode == AudioManager.MODE_IN_COMMUNICATION ||
+            mode == AudioManager.MODE_CALL_SCREENING
+    }
+
+    private fun showHud(stream: Int = AudioManager.STREAM_MUSIC) {
         val wm = windowManager ?: return
         val palette = paletteFor(Prefs(this).accent)
         val existing = overlay
@@ -88,6 +100,8 @@ class VolumeKeyService : AccessibilityService() {
 
         view.accent = palette.primary.toArgb()
         view.bright = palette.bright.toArgb()
+        view.activeStreamIndex = velvetStreams.indexOfFirst { it.stream == stream }
+            .coerceAtLeast(0)
         view.refresh()
 
         if (existing == null) {

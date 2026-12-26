@@ -1,255 +1,255 @@
 {
   "name": "Velvet Cloud",
-  "version": 6,
-  "updated": "2026-11-02",
+  "version": 7,
+  "updated": "2026-12-20",
   "tracks": [
     {
-      "name": "Abbos Dance.mp3",
-      "size": 6820055,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Abbos.Dance.mp3",
-      "title": "Alors on danse",
-      "artist": "Stromae",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Abbos.Dance.lrc"
+      "name": "Autumn-Wind.mp3",
+      "size": 400443,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Autumn-Wind.mp3",
+      "title": "Autumn Wind",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Ainsi Ba La Vida.mp3",
-      "size": 6778992,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Ainsi.Ba.La.Vida.mp3",
-      "title": "Ainsi bas la vida",
-      "artist": "Indila",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Ainsi.Ba.La.Vida.lrc"
+      "name": "Babbling-Creek.mp3",
+      "size": 384609,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Babbling-Creek.mp3",
+      "title": "Babbling Creek",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "APT.mp3",
-      "size": 5400851,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/APT.mp3",
-      "title": "APT.",
-      "artist": "ROSÉ & Bruno Mars",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/APT.lrc"
+      "name": "Beach-at-Dawn.mp3",
+      "size": 432415,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Beach-at-Dawn.mp3",
+      "title": "Beach at Dawn",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Bella Ciao.mp3",
-      "size": 4166708,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Bella.Ciao.mp3",
-      "title": "Bella Ciao (Remix)",
-      "artist": "Leandro Renzi",
-      "album": "Bella Ciao"
+      "name": "Campfire.mp3",
+      "size": 400437,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Campfire.mp3",
+      "title": "Campfire",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Belly Dancer.mp3",
-      "size": 6808499,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Belly.Dancer.mp3",
-      "title": "Belly Dancer",
-      "artist": "Imanbek & BYOR",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Belly.Dancer.lrc"
+      "name": "Crackling-Fire.mp3",
+      "size": 384609,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Crackling-Fire.mp3",
+      "title": "Crackling Fire",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Billie Jean.mp3",
-      "size": 10146372,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Billie.Jean.mp3",
-      "title": "Billie Jean",
-      "artist": "Michael Jackson",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Billie.Jean.lrc"
+      "name": "Distant-Thunder.mp3",
+      "size": 448547,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Distant-Thunder.mp3",
+      "title": "Distant Thunder",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Cheri Cheri Lady.mp3",
-      "size": 7545375,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Cheri.Cheri.Lady.mp3",
-      "title": "Cheri Cheri Lady",
-      "artist": "Modern Talking",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Cheri.Cheri.Lady.lrc"
+      "name": "Forest-at-Dusk.mp3",
+      "size": 416577,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Forest-at-Dusk.mp3",
+      "title": "Forest at Dusk",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Darnir Danse.mp3",
-      "size": 6481774,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Darnir.Danse.mp3",
-      "title": "Dernière danse",
-      "artist": "Indila",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Darnir.Danse.lrc"
+      "name": "Forest-Brook.mp3",
+      "size": 400445,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Forest-Brook.mp3",
+      "title": "Forest Brook",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Dracula.mp3",
-      "size": 7534560,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Dracula.mp3",
-      "title": "Dracula",
-      "artist": "Tame Impala",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Dracula.lrc"
+      "name": "Gentle-Rain-on-Leaves.mp3",
+      "size": 400463,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Gentle-Rain-on-Leaves.mp3",
+      "title": "Gentle Rain on Leaves",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Dua Lipa - Training Season (Official Music Video) [ZjBZ8MUnB0E].mp3",
-      "size": 7689218,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Dua.Lipa.-.Training.Season.Official.Music.Video.ZjBZ8MUnB0E.mp3",
-      "title": "Training Season",
-      "artist": "Dua Lipa",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Dua.Lipa.-.Training.Season.Official.Music.Video.ZjBZ8MUnB0E.lrc"
+      "name": "Gentle-Surf.mp3",
+      "size": 400443,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Gentle-Surf.mp3",
+      "title": "Gentle Surf",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "From The Start.mp3",
-      "size": 5336400,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/From.The.Start.mp3",
-      "title": "From The Start",
-      "artist": "Laufey",
-      "album": "Bewitched",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/From.The.Start.lrc"
+      "name": "Heavy-Rain.mp3",
+      "size": 416569,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Heavy-Rain.mp3",
+      "title": "Heavy Rain",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Happy Nation.mp3",
-      "size": 7057061,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Happy.Nation.mp3",
-      "title": "Happy Nation",
-      "artist": "Ace of Base",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Happy.Nation.lrc"
+      "name": "High-Wind-Summit.mp3",
+      "size": 416581,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/High-Wind-Summit.mp3",
+      "title": "High Wind Summit",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Headlights.mp3",
-      "size": 5235929,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Headlights.mp3",
-      "title": "Headlights",
-      "artist": "Alok & Alan Walker feat. KIDDO",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Headlights.lrc"
+      "name": "Lake-Ambience.mp3",
+      "size": 400447,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Lake-Ambience.mp3",
+      "title": "Lake Ambience",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "HEAVENLY JUMPSTYLE.mp3",
-      "size": 3665657,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/HEAVENLY.JUMPSTYLE.mp3",
-      "title": "HEAVENLY JUMPSTYLE",
-      "artist": "TWXNY, Sxilwix & INNXCENCE",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/HEAVENLY.JUMPSTYLE.lrc"
+      "name": "Light-Drizzle.mp3",
+      "size": 384607,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Light-Drizzle.mp3",
+      "title": "Light Drizzle",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "House of Memories.mp3",
-      "size": 6666122,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/House.of.Memories.mp3",
-      "title": "House of Memories",
-      "artist": "Panic! at the Disco",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/House.of.Memories.lrc"
+      "name": "Morning-Birds.mp3",
+      "size": 416575,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Morning-Birds.mp3",
+      "title": "Morning Birds",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Hymn for the weekend.mp3",
-      "size": 7898023,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Hymn.for.the.weekend.mp3",
-      "title": "Hymn for the Weekend",
-      "artist": "Coldplay",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Hymn.for.the.weekend.lrc"
+      "name": "Mountain-Stream.mp3",
+      "size": 384611,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Mountain-Stream.mp3",
+      "title": "Mountain Stream",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Industry Baby.mp3",
-      "size": 7190574,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Industry.Baby.mp3",
-      "title": "Industry Baby",
-      "artist": "Lil Nas X & Jack Harlow",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Industry.Baby.lrc"
+      "name": "Night-Crickets.mp3",
+      "size": 400449,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Night-Crickets.mp3",
+      "title": "Night Crickets",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Macarena.mp3",
-      "size": 7854867,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Macarena.mp3",
-      "title": "Macarena",
-      "artist": "Los del Río",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Macarena.lrc"
+      "name": "Ocean-Waves.mp3",
+      "size": 432411,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Ocean-Waves.mp3",
+      "title": "Ocean Waves",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Meant to be.mp3",
-      "size": 4626456,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Meant.to.be.mp3",
-      "title": "Meant to Be",
-      "artist": "Bebe Rexha & Florida Georgia Line",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Meant.to.be.lrc"
+      "name": "Owl-Night.mp3",
+      "size": 416567,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Owl-Night.mp3",
+      "title": "Owl Night",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Old Town Road.mp3",
-      "size": 5182030,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Old.Town.Road.mp3",
-      "title": "Old Town Road (Remix)",
-      "artist": "Lil Nas X & Billy Ray Cyrus",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Old.Town.Road.lrc"
+      "name": "Rain-on-Window.mp3",
+      "size": 416577,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Rain-on-Window.mp3",
+      "title": "Rain on Window",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Pon de Replay.mp3",
-      "size": 7671454,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Pon.de.Replay.mp3",
-      "title": "Pon de Replay",
-      "artist": "Rihanna",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Pon.de.Replay.lrc"
+      "name": "Rainforest.mp3",
+      "size": 432409,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Rainforest.mp3",
+      "title": "Rainforest",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Rampampam.mp3",
-      "size": 6384882,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Rampampam.mp3",
-      "title": "Rampampam",
-      "artist": "Minelli",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Rampampam.lrc"
+      "name": "Seagulls-at-Harbor.mp3",
+      "size": 400457,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Seagulls-at-Harbor.mp3",
+      "title": "Seagulls at Harbor",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Rasputin.mp3",
-      "size": 9037411,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Rasputin.mp3",
-      "title": "Rasputin",
-      "artist": "Boney M.",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Rasputin.lrc"
+      "name": "Snowfall-Silence.mp3",
+      "size": 384613,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Snowfall-Silence.mp3",
+      "title": "Snowfall Silence",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Skyfall.mp3",
-      "size": 9401532,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Skyfall.mp3",
-      "title": "Skyfall",
-      "artist": "Adele",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Skyfall.lrc"
+      "name": "Summer-Meadow.mp3",
+      "size": 400447,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Summer-Meadow.mp3",
+      "title": "Summer Meadow",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Snowman.mp3",
-      "size": 5458736,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Snowman.mp3",
-      "title": "Snowman",
-      "artist": "Sia",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Snowman.lrc"
+      "name": "Swamp-at-Night.mp3",
+      "size": 416577,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Swamp-at-Night.mp3",
+      "title": "Swamp at Night",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Stereo.mp3",
-      "size": 7072444,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Stereo.mp3",
-      "title": "Stereo Hearts",
-      "artist": "Gym Class Heroes feat. Adam Levine",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Stereo.lrc"
+      "name": "Thunderstorm.mp3",
+      "size": 464669,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Thunderstorm.mp3",
+      "title": "Thunderstorm",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Training Season.mp3",
-      "size": 6606554,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Training.Season.mp3",
-      "title": "Training Season",
-      "artist": "Dua Lipa",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Training.Season.lrc"
+      "name": "Tropical-Rain.mp3",
+      "size": 432415,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Tropical-Rain.mp3",
+      "title": "Tropical Rain",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Tug'medona Ihi Ihi.mp3",
-      "size": 8183547,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Tug.medona.Ihi.Ihi.mp3",
-      "title": "Tourner dans le vide",
-      "artist": "Indila",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Tug.medona.Ihi.Ihi.lrc"
+      "name": "Water-Cave-Drops.mp3",
+      "size": 400453,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Water-Cave-Drops.mp3",
+      "title": "Water Cave Drops",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Undress Rehearsal - Timeflies ｜ Audio Edit [mErLiV5Jq8c].mp3",
-      "size": 934278,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Undress.Rehearsal.-.Timeflies.Audio.Edit.mErLiV5Jq8c.mp3",
-      "title": "Undress Rehearsal",
-      "artist": "Timeflies"
+      "name": "Waterfall.mp3",
+      "size": 400439,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Waterfall.mp3",
+      "title": "Waterfall",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Wellerman.mp3",
-      "size": 4549001,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Wellerman.mp3",
-      "title": "Wellerman (Sea Shanty)",
-      "artist": "Nathan Evans",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Wellerman.lrc"
+      "name": "Wind-in-Pines.mp3",
+      "size": 416575,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Wind-in-Pines.mp3",
+      "title": "Wind in Pines",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     },
     {
-      "name": "Татьяна Куртукова - Одного.mp3",
-      "size": 6509377,
-      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/-.mp3",
-      "title": "Одного",
-      "artist": "Татьяна Куртукова",
-      "lyrics": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/-.lrc"
+      "name": "Winter-Blizzard.mp3",
+      "size": 432419,
+      "url": "https://github.com/VantaStealth/Velvet-LocalMusicStreamingPlayer/releases/download/velvet-cloud/Winter-Blizzard.mp3",
+      "title": "Winter Blizzard",
+      "artist": "Velvet Nature",
+      "album": "Nature Sounds"
     }
   ]
 }

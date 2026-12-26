@@ -42,6 +42,7 @@ public sealed class CloudTrack : System.ComponentModel.INotifyPropertyChanged
     public string Url { get; init; } = "";
     public IReadOnlyList<string> Mirrors { get; init; } = Array.Empty<string>();
     public string LocalPath { get; init; } = "";
+    public string? Lyrics { get; init; }
     public long SizeBytes { get; init; }
 
     public bool IsSelected

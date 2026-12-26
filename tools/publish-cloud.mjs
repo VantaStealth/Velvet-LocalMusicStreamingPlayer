@@ -16,7 +16,7 @@ import path from "node:path";
 const owner = "VantaStealth";
 const repo = "Velvet-LocalMusicStreamingPlayer";
 const tag = "velvet-cloud";
-const musicDir = "C:\\Users\\Umar\\Velvet Cloud";
+const musicDir = process.env.VELVET_MUSIC_DIR || "C:\\Users\\Umar\\Velvet Cloud";
 const outManifest = path.resolve("tools/velvet-cloud-manifest.json");
 
 const token = execFileSync("git", ["credential", "fill"], {
@@ -137,6 +137,18 @@ let release;
 const existing = await api(`https://api.github.com/repos/${owner}/${repo}/releases/tags/${tag}`);
 if (existing.status === 200) {
   release = existing.body;
+  // The release object can truncate its asset list; read every page so old
+  // tracks are always found and removed.
+  const allAssets = [];
+  for (let page = 1; page <= 20; page++) {
+    const listed = await api(
+      `https://api.github.com/repos/${owner}/${repo}/releases/${release.id}/assets?per_page=100&page=${page}`
+    );
+    if (listed.status !== 200 || !Array.isArray(listed.body) || listed.body.length === 0) break;
+    allAssets.push(...listed.body);
+    if (listed.body.length < 100) break;
+  }
+  if (allAssets.length) release.assets = allAssets;
 } else {
   const created = await api(`https://api.github.com/repos/${owner}/${repo}/releases`, {
     method: "POST",
@@ -448,7 +460,7 @@ for (const asset of removedAssets.values()) {
 
 const manifest = {
   name: "Velvet Cloud",
-  version: 6,
+  version: 7,
   updated: new Date().toISOString().slice(0, 10),
   tracks
 };
